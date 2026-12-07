@@ -1,0 +1,83 @@
+/**
+ * Фабрика рейса для юнит-тестов (карта, экран диспетчера).
+ */
+import type { VisitDTO } from '@tz/shared';
+
+/** 29.11.2026 10:00 по заводу (UTC+5). */
+export const DEMO_NOW = Date.UTC(2026, 10, 29, 5, 0, 0);
+
+export function makeVisit(overrides: Partial<VisitDTO> & Pick<VisitDTO, 'id'>): VisitDTO {
+  return {
+    number: `ТЖ-${overrides.id}`,
+    status: 'booked',
+    direction: 'inbound',
+    channel: 'app',
+    simulated: true,
+    plate: '245KZA02',
+    vehicleType: 'dump_truck',
+    driverId: 'd1',
+    driverName: 'Водитель',
+    driverPhone: '+77011234567',
+    driverLang: 'ru',
+    driverReliable: false,
+    materialId: 'limestone',
+    supplierId: 'sup_north',
+    supplierName: 'Карьер «Северный» (демо)',
+    waybillId: null,
+    waybillNumber: null,
+    declaredNetKg: null,
+    slotStart: null,
+    slotEnd: null,
+    originalSlotStart: null,
+    priority: 0,
+    priorityReasons: [],
+    eta: {
+      at: null,
+      p10At: null,
+      p90At: null,
+      pLate: null,
+      distanceKm: null,
+      speedKmh: null,
+      lat: null,
+      lon: null,
+      source: 'none',
+      trafficFactor: null,
+      stopped: false,
+      updatedAt: null,
+    },
+    delayReportedMin: null,
+    earlyReport: false,
+    breakdownAt: null,
+    standby: false,
+    autoMoves: 0,
+    reweighRequestedAt: null,
+    queuePosition: null,
+    weighbridgeId: null,
+    pointId: null,
+    times: {
+      bookedAt: DEMO_NOW - 3_600_000,
+      confirmedAt: null,
+      departedAt: null,
+      arrivedAt: null,
+      calledAt: null,
+      gateInAt: null,
+      weigh1At: null,
+      processingAt: null,
+      weigh2At: null,
+      gateOutAt: null,
+      cancelledAt: null,
+    },
+    weights: {
+      firstKg: null,
+      secondKg: null,
+      netKg: null,
+      diffKg: null,
+      diffPct: null,
+      toleranceKg: null,
+      verdict: null,
+    },
+    holdReason: null,
+    passCode: 'PASS',
+    ...overrides,
+  };
+}

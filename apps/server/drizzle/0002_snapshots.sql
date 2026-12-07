@@ -1,0 +1,1 @@
+ALTER TABLE `plate_reads` ADD `snapshot` text;

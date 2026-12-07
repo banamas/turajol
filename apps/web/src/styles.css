@@ -1,0 +1,265 @@
+/*
+ * Дизайн-система «Тура Жол» на Tailwind 4.
+ *
+ * Токены:
+ *  - фирменные (одинаковы в обеих темах): navy, primary, amber, success, warning, danger;
+ *  - смысловые (меняются в тёмной теме): bg, surface, surface-2/3, ink, ink-muted, ink-subtle, line, focus;
+ *  - тона статусов: <tone>-soft (фон плашки) + <tone>-ink (текст на ней), tone ∈ neutral|primary|success|warning|danger|amber.
+ * Цвета — только через токены (bg-surface, text-ink, bg-success-soft…), чтобы ночная тема работала сама.
+ * Стандартная палитра Tailwind не отключена, но в интерфейсе её не используем.
+ */
+@import 'tailwindcss' source('..');
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Montserrat', 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Roboto Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+
+  /* Фирменные цвета (слайды проекта). */
+  --color-navy: #0b1b2e;
+  --color-navy-950: #07111d;
+  --color-navy-800: #12263d;
+  --color-navy-700: #1b3553;
+  --color-navy-600: #2a4a6e;
+  --color-primary: #1f5fae;
+  --color-primary-hover: #184c8c;
+  --color-primary-strong: #133d71;
+  --color-amber: #f2a900;
+  --color-amber-hover: #d89700;
+  --color-success: #0e9f6e;
+  --color-success-strong: #0b7f58;
+  --color-warning: #d97706;
+  --color-warning-strong: #b45309;
+  --color-danger: #dc2626;
+  --color-danger-strong: #b91c1c;
+
+  /* Смысловые цвета — светлая тема (тёмная переопределяет их ниже). */
+  --color-bg: #f3f6fa;
+  --color-surface: #ffffff;
+  --color-surface-2: #eaf0f6;
+  --color-surface-3: #dce5ef;
+  --color-ink: #0b1b2e;
+  --color-ink-muted: #44546a;
+  --color-ink-subtle: #66768a;
+  --color-line: #d6dfea;
+  --color-line-strong: #b4c2d3;
+  --color-focus: #1f5fae;
+
+  --color-neutral-soft: #e9eef4;
+  --color-neutral-ink: #2e3d50;
+  --color-primary-soft: #e6effa;
+  --color-primary-ink: #184c8c;
+  --color-success-soft: #e3f5ee;
+  --color-success-ink: #065f46;
+  --color-warning-soft: #fdf1de;
+  --color-warning-ink: #8a3c00;
+  --color-danger-soft: #fce8e8;
+  --color-danger-ink: #991b1b;
+  --color-amber-soft: #fff4d6;
+  --color-amber-ink: #6b4800;
+
+  --shadow-card: 0 1px 2px rgb(11 27 46 / 0.06), 0 1px 3px rgb(11 27 46 / 0.08);
+  --shadow-raised: 0 8px 24px rgb(11 27 46 / 0.14), 0 2px 6px rgb(11 27 46 / 0.08);
+  --shadow-phone: 0 30px 60px rgb(7 17 29 / 0.35), 0 12px 24px rgb(7 17 29 / 0.25);
+
+  --animate-fade-in: fade-in 160ms ease-out;
+  --animate-slide-up: slide-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-slide-left: slide-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-pop-in: pop-in 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-live-dot: live-dot 2s ease-in-out infinite;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes slide-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+  @keyframes slide-left {
+    from {
+      opacity: 0;
+      transform: translateX(32px);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes live-dot {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.35;
+    }
+  }
+}
+
+/* Ночная тема: водитель ночью на стоянке, диспетчер в ночную смену. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #07111d;
+  --color-surface: #0f1f33;
+  --color-surface-2: #162a42;
+  --color-surface-3: #1e3653;
+  --color-ink: #eaf0f7;
+  --color-ink-muted: #b3c1d1;
+  --color-ink-subtle: #8a9bb0;
+  --color-line: #22395a;
+  --color-line-strong: #33507a;
+  --color-focus: #f2a900;
+
+  --color-neutral-soft: #1a2c44;
+  --color-neutral-ink: #c9d5e3;
+  --color-primary-soft: #13305a;
+  --color-primary-ink: #a7c8f5;
+  --color-success-soft: #0b3a2c;
+  --color-success-ink: #7ee8c0;
+  --color-warning-soft: #3d2a0a;
+  --color-warning-ink: #fcc77a;
+  --color-danger-soft: #45161a;
+  --color-danger-ink: #fdaeae;
+  --color-amber-soft: #3a2c05;
+  --color-amber-ink: #ffd56e;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+}
+
+/* Безопасные зоны экрана (вырез камеры, «полоска» жестов) — для PWA водителя. */
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility px-safe {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* Тёмные поверхности (шапка, герой): кольцо фокуса — янтарное, синее там не видно. */
+@utility on-dark {
+  --color-focus: #f2a900;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-bg);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  /* Время и номера — моноширинным с цифрами одинаковой ширины: столбцы не «прыгают». */
+  .font-mono,
+  time {
+    font-variant-numeric: tabular-nums;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-amber) 45%, transparent);
+  }
+
+  /* Видимый фокус только для клавиатуры; мышь и палец рамку не рисуют. */
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /*
+   * Водитель: база 18 px. Корневой размер шрифта растёт, поэтому все rem-утилиты Tailwind
+   * (отступы, высоты кнопок) масштабируются вместе с текстом. Процент — чтобы уважать
+   * системную настройку «крупный шрифт» на телефоне.
+   */
+  html:has(.driver-root) {
+    font-size: 112.5%;
+  }
+  .driver-root {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Печать: отчёт смены и квитанция взвешивания — всегда на белом, без навигации и всплывашек. */
+@media print {
+  :root,
+  [data-theme='dark'] {
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-2: #f2f4f7;
+    --color-surface-3: #e5e9ef;
+    --color-ink: #000000;
+    --color-ink-muted: #333333;
+    --color-ink-subtle: #555555;
+    --color-line: #bbbbbb;
+    --color-line-strong: #888888;
+    color-scheme: light;
+  }
+  html,
+  body {
+    background: #ffffff !important;
+  }
+  .no-print,
+  [data-toast-region],
+  [data-topbar] {
+    display: none !important;
+  }
+  .print-break-before {
+    break-before: page;
+  }
+  .print-avoid-break {
+    break-inside: avoid;
+  }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+  @page {
+    margin: 12mm;
+  }
+}

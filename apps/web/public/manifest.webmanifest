@@ -1,0 +1,36 @@
+{
+  "id": "/driver",
+  "name": "TuraJol",
+  "short_name": "TuraJol",
+  "description": "Запись на завод без очереди: окно, маршрут, вызов на КПП и чек взвешивания. Бесплатно для водителей.",
+  "lang": "ru",
+  "dir": "ltr",
+  "start_url": "/driver?source=pwa",
+  "scope": "/driver",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#ffffff",
+  "background_color": "#f4f6f8",
+  "categories": ["business", "navigation", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    {
+      "name": "Записаться на окно",
+      "short_name": "Записаться",
+      "url": "/driver/book?source=pwa",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    },
+    {
+      "name": "Мои записи",
+      "short_name": "Записи",
+      "url": "/driver/records?source=pwa",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" }]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@tz/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Общие контракты Тура Жол: доменные типы, схемы API, события, утилиты госномеров",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.4"
+  }
+}

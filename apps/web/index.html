@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B1B2E" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="TuraJol — ИИ-система управления грузопотоком завода: запись на окно, камера на КПП, умная весовая." />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="TuraJol" />
+    <!-- Приложение водителя светлое: на iPhone строка состояния — тёмный текст на белом (а не белый на белом). -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="48x48" />
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180" />
+    <title>TuraJol</title>
+    <script>
+      // Тема до первой отрисовки — без «вспышки» белого экрана ночью. Логика совпадает с src/lib/theme.ts.
+      // Приложение водителя (/driver) — своя тема: светлая всегда, тёмная — только по выбору водителя
+      // (src/features/driver/hooks/useDriverTheme.ts); строка состояния — цветом шапки.
+      (function () {
+        var root = document.documentElement;
+        try {
+          if (location.pathname.indexOf('/driver') === 0) {
+            // Манифест PWA — только у приложения водителя: экраны персонала не устанавливаются как «TuraJol».
+            var manifest = document.createElement('link');
+            manifest.rel = 'manifest';
+            manifest.href = '/manifest.webmanifest';
+            document.head.appendChild(manifest);
+            var prefs = JSON.parse(localStorage.getItem('tz.driver.prefs') || '{}');
+            var driverDark = prefs && prefs.theme === 'dark';
+            root.dataset.theme = driverDark ? 'dark' : 'light';
+            var meta = document.querySelector('meta[name="theme-color"]');
+            if (meta) meta.setAttribute('content', driverDark ? '#161b22' : '#ffffff');
+            return;
+          }
+          var mode = localStorage.getItem('tz.theme');
+          var dark = mode === 'dark' || (mode === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          root.dataset.theme = dark ? 'dark' : 'light';
+        } catch (e) {
+          root.dataset.theme = 'light';
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Для работы «TuraJol» включите JavaScript в браузере.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

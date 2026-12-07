@@ -1,0 +1,232 @@
+/*
+ * Экран рейса над картой: шторка, плавающие кнопки, метки на карте (DOM-маркеры MapLibre), пульс места.
+ * Цвета — токены водителя (driver.css): светлая тема по умолчанию, тёмная — если водитель выбрал её сам.
+ */
+
+/* Шторка: белый лист со скруглёнными верхними углами и мягкой тенью вверх; докатывается плавно. */
+.drv-sheet {
+  z-index: 5;
+  border-radius: 16px 16px 0 0;
+  background: var(--color-surface);
+  box-shadow:
+    0 -1px 0 rgb(16 24 40 / 0.06),
+    0 -8px 28px rgb(16 24 40 / 0.14);
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+html[data-theme='dark'] .drv-sheet {
+  box-shadow:
+    0 -1px 0 rgb(255 255 255 / 0.06),
+    0 -8px 28px rgb(0 0 0 / 0.5);
+}
+
+/* Шторка не развёрнута, а содержимое ниже края: нижняя строка мягко уходит в лист, а не режется по середине. */
+.drv-sheet-fade {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
+}
+
+/* Подпись источников карты: мелко, на полупрозрачной подложке, вслед за шторкой. */
+.drv-attribution {
+  color: var(--color-ink-muted);
+  background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  transition: bottom 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Кнопка этапа под шторкой — тот же белый лист, без шва. */
+.drv-sheet-footer {
+  background: var(--color-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drv-sheet {
+    transition: none;
+  }
+}
+
+/* Нажатие — лёгкое уменьшение, как у кнопок в нативных приложениях. */
+.drv-press {
+  transition: transform 120ms ease-out;
+}
+.drv-press:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Плавающие над картой элементы: плашка статуса и круглые кнопки. */
+.drv-float {
+  background: var(--color-surface);
+  box-shadow:
+    0 1px 2px rgb(16 24 40 / 0.08),
+    0 4px 14px rgb(16 24 40 / 0.16);
+}
+
+/* Схема вместо карты (нет WebGL, карта ещё грузится): светлый фон с еле заметной сеткой. */
+.drv-static-map {
+  background-color: var(--color-surface-2);
+  background-image:
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* ─── Метки на карте ─── */
+
+/* Пин — ровно размер значка (якорь «центр» на точке); подпись — сбоку, у края экрана — с другой стороны. */
+.drv-pin {
+  position: relative;
+  pointer-events: none;
+  transition: opacity 200ms;
+}
+/* MapLibre сам пишет маркеру opacity в style — поэтому !important. */
+.drv-pin-hidden {
+  opacity: 0 !important;
+}
+.drv-pin-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 8px rgb(16 24 40 / 0.3);
+}
+.drv-pin-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.drv-pin-plant .drv-pin-icon {
+  background: #101828;
+  color: #fff;
+}
+.drv-pin-origin .drv-pin-icon {
+  width: 22px;
+  height: 22px;
+  background: #fff;
+  color: #475467;
+  border-color: #475467;
+}
+.drv-pin-label {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 6px);
+  transform: translateY(-50%);
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.94);
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 18px;
+  color: #101828;
+  box-shadow: 0 1px 4px rgb(16 24 40 / 0.2);
+}
+
+.drv-pin-flip .drv-pin-label {
+  left: auto;
+  right: calc(100% + 6px);
+}
+
+/* Цель: флажок с подписью над точкой. */
+.drv-target {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+.drv-target-label {
+  white-space: nowrap;
+  border-radius: 10px;
+  background: #1f5fae;
+  padding: 4px 10px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 20px;
+  color: #fff;
+  box-shadow: 0 3px 10px rgb(16 24 40 / 0.3);
+}
+.drv-target-stem {
+  width: 3px;
+  height: 14px;
+  background: #1f5fae;
+  border-radius: 0 0 2px 2px;
+}
+
+/* Своё машино-место: точка и два расходящихся кольца; подпись — над ними. */
+.drv-target-pulse {
+  width: 22px;
+  height: 22px;
+}
+.drv-target-pulse .drv-target-label {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.drv-pulse-dot {
+  position: absolute;
+  inset: 4px;
+  border-radius: 999px;
+  background: #1f5fae;
+  border: 3px solid #fff;
+  box-shadow: 0 1px 4px rgb(16 24 40 / 0.4);
+}
+.drv-pulse-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 3px solid #1f5fae;
+  opacity: 0;
+  animation: drv-pulse 1.8s ease-out infinite;
+}
+
+@keyframes drv-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3.2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drv-pulse-ring {
+    animation: none;
+    opacity: 0.5;
+    transform: scale(1.8);
+  }
+}
+
+/* Кольцо обратного отсчёта на вызове: дуга убывает плавно. */
+.drv-ring-arc {
+  transition: stroke-dashoffset 1s linear;
+}
+
+/* «Свайп — еду на КПП»: блик бежит по дорожке, подсказывая направление. */
+.drv-slide-hint {
+  background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.55) 50%, transparent 100%);
+  background-size: 40% 100%;
+  background-repeat: no-repeat;
+  animation: drv-shine 2.4s ease-in-out infinite;
+}
+
+@keyframes drv-shine {
+  0% {
+    background-position: -40% 0;
+  }
+  100% {
+    background-position: 140% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drv-slide-hint {
+    animation: none;
+  }
+}

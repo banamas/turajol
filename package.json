@@ -1,0 +1,30 @@
+{
+  "name": "tura-zhol",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Тура Жол — ИИ-система управления грузопотоком промышленного предприятия",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "concurrently -n server,web -c blue,green \"npm run dev -w @tz/server\" \"npm run dev -w @tz/web\"",
+    "build": "npm run build -w @tz/web && npm run build -w @tz/server",
+    "start": "npm run start -w @tz/server",
+    "demo": "npm run build && npm run start",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md,css}\"",
+    "db:reset": "npm run db:reset -w @tz/server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.2"
+  }
+}

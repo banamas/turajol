@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>TuraJol — Lean Canvas</title>
+<style>
+  @page { size: A4 landscape; margin: 8mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #1d2430; width: 281mm; height: 194mm; padding: 0; }
+  header { display: flex; align-items: center; gap: 10px; height: 13mm; }
+  header img { width: 32px; height: 32px; }
+  h1 { font-size: 15pt; margin: 0; }
+  h1 span { color: #0f6b4f; }
+  header .sub { font-size: 8.5pt; color: #4a5566; margin-left: auto; text-align: right; }
+  .grid {
+    display: grid; height: 180mm; gap: 0;
+    grid-template-columns: repeat(10, 1fr);
+    grid-template-rows: 1fr 1fr 0.62fr;
+    border: 2px solid #0f6b4f;
+  }
+  .cell { border: 1px solid #b9c6cf; padding: 6px 8px; overflow: hidden; font-size: 9.7pt; line-height: 1.36; }
+  .cell h3 { margin: 0 0 4px; font-size: 9.6pt; text-transform: uppercase; letter-spacing: .4px; color: #0f6b4f; display: flex; gap: 5px; }
+  .cell h3 i { font-style: normal; color: #fff; background: #0f6b4f; border-radius: 50%; width: 15px; height: 15px; font-size: 7.5pt; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+  .cell ul { margin: 0; padding-left: 13px; }
+  .cell li { margin-bottom: 2px; }
+  .cell .alt { margin-top: 6px; padding-top: 5px; border-top: 1px dashed #b9c6cf; font-size: 9.1pt; color: #3b4555; }
+  .uvp { background: #eef6f2; }
+  .uvp .big { font-size: 12.5pt; font-weight: 600; line-height: 1.32; margin: 2px 0 6px; }
+  .problem { grid-column: 1 / 3; grid-row: 1 / 3; }
+  .solution { grid-column: 3 / 5; grid-row: 1 / 2; }
+  .metrics { grid-column: 3 / 5; grid-row: 2 / 3; }
+  .uvp { grid-column: 5 / 7; grid-row: 1 / 3; }
+  .unfair { grid-column: 7 / 9; grid-row: 1 / 2; }
+  .channels { grid-column: 7 / 9; grid-row: 2 / 3; }
+  .segments { grid-column: 9 / 11; grid-row: 1 / 3; }
+  .costs { grid-column: 1 / 6; grid-row: 3 / 4; }
+  .revenue { grid-column: 6 / 11; grid-row: 3 / 4; }
+  b { font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <img src="../../apps/web/public/brand/mark-256.png" alt="">
+  <h1>Tura<span>Jol</span> · Lean Canvas</h1>
+  <div class="sub">ИИ-система управления грузопотоком промышленного предприятия<br>Smart Nomad Startup Battle 2026 · Трек 1: Smart City &amp; Sustainability</div>
+</header>
+
+<div class="grid">
+  <div class="cell problem">
+    <h3><i>1</i>Проблема</h3>
+    <ul>
+      <li><b>Очереди у ворот:</b> машины приезжают одновременно, весовая в пик перегружена, днём простаивает.</li>
+      <li><b>Ручной КПП и весовая:</b> бумажные пропуска и накладные, номера вводят вручную, недовес поставщика не виден (0,5% на 100 000 т ≈ 10 млн ₸/год — расчёт команды).</li>
+      <li><b>Простои цеха:</b> никто не знает, когда приедет сырьё.</li>
+      <li><b>Водитель теряет деньги:</b> часы в очереди при оплате за рейс, холостой ход, споры из-за веса.</li>
+    </ul>
+    <div class="alt"><b>Как решают сейчас:</b> звонки и WhatsApp, бумажный журнал на КПП, отдельная программа весовой без связи с очередью, Excel.</div>
+  </div>
+
+  <div class="cell solution">
+    <h3><i>4</i>Решение</h3>
+    <ul>
+      <li>Электронная очередь по окнам; ИИ переставляет опоздавших без потери места.</li>
+      <li>КПП: распознавание госномера ≤ 3 с, шлагбаум для записанных.</li>
+      <li>Весовая: сверка веса с накладной, недовес в ₸.</li>
+      <li>Карта объекта, запасы сырья, отчёт смены, выгрузка в 1С.</li>
+    </ul>
+  </div>
+
+  <div class="cell metrics">
+    <h3><i>8</i>Ключевые метрики</h3>
+    <ul>
+      <li>Время машины на территории (цель −50% на пилотах).</li>
+      <li>Ожидание у ворот, доля машин, приехавших в своё окно.</li>
+      <li>Выявленный недовес, ₸ в месяц.</li>
+      <li>Число подключённых объектов, MRR, отток.</li>
+    </ul>
+  </div>
+
+  <div class="cell uvp">
+    <h3><i>3</i>Уникальное ценностное предложение</h3>
+    <div class="big">Весь путь грузовика по предприятию — от записи до выезда — в одной системе, которая работает без интернета.</div>
+    <ul>
+      <li>Нет очереди у ворот и простоев цеха.</li>
+      <li>Честный вес и учёт без бумаги.</li>
+      <li>Ставится поверх имеющихся камер и весов.</li>
+    </ul>
+    <div class="alt"><b>Коротко:</b> «электронная очередь + умный КПП + умная весовая в одной коробке».</div>
+  </div>
+
+  <div class="cell unfair">
+    <h3><i>9</i>Скрытое преимущество</h3>
+    <ul>
+      <li>Действующее внедрение (ТОО «Шунгит Майнинг») и пилот «Казросресурс».</li>
+      <li>Работа офлайн на локальном сервере.</li>
+      <li>Казахстанские номера и казахский язык.</li>
+      <li>Полный цикл: очередь, КПП, весовая, 1С.</li>
+    </ul>
+  </div>
+
+  <div class="cell channels">
+    <h3><i>5</i>Каналы</h3>
+    <ul>
+      <li>Прямые продажи: демонстрация на объекте, аудит КПП и весовой.</li>
+      <li>Акиматы и региональные программы цифровизации.</li>
+      <li>Отраслевые ассоциации и выставки.</li>
+      <li>Партнёры: поставщики весов и камер.</li>
+    </ul>
+  </div>
+
+  <div class="cell segments">
+    <h3><i>2</i>Сегменты клиентов</h3>
+    <ul>
+      <li><b>Платит:</b> предприятие от ~100 машин в сутки — цемент, металлургия, ГОКи и карьеры, элеваторы, нефтебазы, порты.</li>
+      <li><b>Решает:</b> директор по логистике; подписывает финансовый директор.</li>
+      <li><b>Пользуются:</b> диспетчер, охрана КПП, весовщик; водители — бесплатно.</li>
+    </ul>
+    <div class="alt"><b>Первые последователи:</b> горнодобывающие и карьерные предприятия Северо-Казахстанской области: «Шунгит Майнинг», «Казросресурс» и ещё 3 заинтересованные площадки.</div>
+  </div>
+
+  <div class="cell costs">
+    <h3><i>7</i>Структура затрат</h3>
+    <ul>
+      <li>Внедрение одного объекта — себестоимость 850 000 ₸: камеры и оборудование, монтаж, обучение.</li>
+      <li>Сопровождение — 90 000 ₸/мес на объект: SMS 45 тыс., поддержка 25 тыс., ИИ-модели 12 тыс., ремонт 8 тыс.</li>
+      <li>Команда, выезды на продажи, серверы и лицензии. Раунд 15 млн ₸ на 12 месяцев.</li>
+    </ul>
+  </div>
+
+  <div class="cell revenue">
+    <h3><i>6</i>Источники дохода</h3>
+    <ul>
+      <li><b>Внедрение (разово): 1 500 000 ₸</b> — маржа 43%.</li>
+      <li><b>Подписка: 150 000 ₸/мес</b> — маржа 40%; фиксированный тариф, не зависит от числа машин.</li>
+      <li>Первый год одного объекта — 3,3 млн ₸. Прогноз: 24 → 66 → 126 млн ₸ (2027–2029), безубыточность в 2028.</li>
+    </ul>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Не загружать на Railway: служебное, локальные данные, материалы питча
+.git/
+.claude/
+*.pdf
+/data/
+/apps/server/data/
+node_modules/
+**/dist/
+coverage/
+# Локальные настройки с PIN и ключами: на Railway они задаются в переменных сервиса
+.env
+**/.env
+apps/web/public/tesseract/

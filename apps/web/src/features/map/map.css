@@ -1,0 +1,90 @@
+/*
+ * Оформление встроенных элементов MapLibre в стиле «Тура Жол» (светлая и тёмная тема):
+ * всплывающие карточки объектов, кнопки масштаба и компаса, масштабная линейка.
+ */
+.tz-map .maplibregl-popup-content {
+  padding: 0;
+  border-radius: 14px;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  box-shadow: var(--shadow-raised);
+  border: 1px solid var(--color-line);
+  font-family: var(--font-sans);
+}
+
+.tz-map .maplibregl-popup-anchor-bottom .maplibregl-popup-tip,
+.tz-map .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip,
+.tz-map .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip {
+  border-top-color: var(--color-surface);
+}
+.tz-map .maplibregl-popup-anchor-top .maplibregl-popup-tip,
+.tz-map .maplibregl-popup-anchor-top-left .maplibregl-popup-tip,
+.tz-map .maplibregl-popup-anchor-top-right .maplibregl-popup-tip {
+  border-bottom-color: var(--color-surface);
+}
+.tz-map .maplibregl-popup-anchor-left .maplibregl-popup-tip {
+  border-right-color: var(--color-surface);
+}
+.tz-map .maplibregl-popup-anchor-right .maplibregl-popup-tip {
+  border-left-color: var(--color-surface);
+}
+
+.tz-map .maplibregl-popup-close-button {
+  width: 32px;
+  height: 32px;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--color-ink-muted);
+  border-radius: 10px;
+}
+.tz-map .maplibregl-popup-close-button:hover {
+  background: var(--color-surface-2);
+  color: var(--color-ink);
+}
+
+.tz-map .maplibregl-ctrl-group {
+  border-radius: 12px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--color-line);
+  overflow: hidden;
+}
+.tz-map .maplibregl-ctrl-group button {
+  width: 36px;
+  height: 36px;
+}
+.tz-map .maplibregl-ctrl-group button + button {
+  border-top: 1px solid var(--color-line);
+}
+[data-theme='dark'] .tz-map .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: invert(1) hue-rotate(180deg);
+}
+
+.tz-map .maplibregl-ctrl-scale {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-surface) 85%, transparent);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* Подложка снизу справа занята нашей строкой «координаты · источники»; над нижним листом — поднимаемся. */
+.tz-map .maplibregl-ctrl-bottom-left {
+  margin-bottom: 4px;
+  bottom: var(--tz-map-inset-bottom, 0px);
+}
+
+/* Сенсорный экран (телефон, планшет): кнопки масштаба и компаса не меньше 44 px. */
+.tz-map-compact .maplibregl-ctrl-group button {
+  width: 44px;
+  height: 44px;
+}
+.tz-map-compact .maplibregl-ctrl-scale {
+  font-size: 10px;
+}
+
+/* Всплывающая карточка объекта — поверх кнопок карты. */
+.tz-map .maplibregl-popup {
+  z-index: 25;
+}

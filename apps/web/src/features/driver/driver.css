@@ -1,0 +1,376 @@
+/*
+ * Оформление приложения водителя (docs/DESIGN_DRIVER.md).
+ *
+ * Действует, только пока на странице есть корень фичи .driver-root (App.tsx): все правила привязаны
+ * к html:has(.driver-root), поэтому диспетчерская, КПП и весовая не меняются. Токены переопределяют
+ * общие переменные Tailwind (bg-surface, text-ink, bg-primary…) — так и общие компоненты внутри
+ * водителя (тосты, полоса «нет связи», окна поверх экрана в document.body) получают ту же палитру.
+ *
+ * База шрифта — 16 px (а не 18, как раньше): кегли макета переносятся 1:1 (текст 17, подпись 14,
+ * заголовок 22, статус 28), шаг отступов Tailwind — ровно 4 px. Процент — чтобы системная настройка
+ * «крупный шрифт» на телефоне по-прежнему увеличивала всё приложение.
+ */
+
+html:has(.driver-root) {
+  font-size: 100%;
+
+  /* Заголовки — тем же Inter, что и текст: Montserrat в рабочем приложении выглядит как реклама. */
+  --font-display: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Светлая тема — по умолчанию: днём на солнце читается лучше. */
+  --color-bg: #f4f6f8;
+  --color-surface: #ffffff;
+  --color-surface-2: #f2f4f7;
+  --color-surface-3: #e4e7ec;
+  --color-ink: #101828;
+  --color-ink-muted: #475467;
+  --color-ink-subtle: #667085;
+  --color-line: #e3e7ec;
+  --color-line-strong: #d0d5dd;
+  --color-focus: #1f5fae;
+
+  /* Бренд: кнопки, ссылки, активные элементы. Янтарный — только логотип. */
+  --color-primary: #1f5fae;
+  --color-primary-hover: #1a5097;
+  --color-primary-strong: #154380;
+  --color-primary-soft: #eff4ff;
+  --color-primary-ink: #1f5fae;
+
+  /* Статусы: ок, внимание, ошибка, ожидание (процесс — бренд). */
+  --color-success: #067647;
+  --color-success-strong: #067647;
+  --color-success-soft: #ecfdf3;
+  --color-success-ink: #067647;
+  --color-warning: #b54708;
+  --color-warning-strong: #93370d;
+  --color-warning-soft: #fffaeb;
+  --color-warning-ink: #b54708;
+  --color-danger: #b42318;
+  --color-danger-strong: #912018;
+  --color-danger-soft: #fef3f2;
+  --color-danger-ink: #b42318;
+  --color-neutral-soft: #eaecf0;
+  --color-neutral-ink: #475467;
+  --color-amber-soft: #fffaeb;
+  --color-amber-ink: #b54708;
+
+  /* Свои токены водителя (у общих утилит Tailwind их нет — используются через var()). */
+  --d-on-primary: #ffffff;
+  --d-on-danger: #ffffff;
+  --d-shadow-card: 0 1px 2px rgb(16 24 40 / 0.06);
+  --d-shadow-bar: 0 -1px 0 rgb(16 24 40 / 0.04);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.06);
+  --shadow-raised: 0 12px 32px rgb(16 24 40 / 0.16), 0 2px 6px rgb(16 24 40 / 0.06);
+}
+
+/* Ночная тема: спокойная, без неона — для стоянки ночью и по выбору водителя. */
+html[data-theme='dark']:has(.driver-root) {
+  --color-bg: #0e1116;
+  --color-surface: #161b22;
+  --color-surface-2: #1c2128;
+  --color-surface-3: #262c36;
+  --color-ink: #e6edf3;
+  --color-ink-muted: #9da7b3;
+  --color-ink-subtle: #7d8590;
+  --color-line: #262c36;
+  --color-line-strong: #353c47;
+  --color-focus: #4c8dff;
+
+  --color-primary: #4c8dff;
+  --color-primary-hover: #6a9fff;
+  --color-primary-strong: #3b7bea;
+  --color-primary-soft: #14223a;
+  --color-primary-ink: #8ab4ff;
+
+  --color-success: #4cb782;
+  --color-success-strong: #3c9c6c;
+  --color-success-soft: #13261d;
+  --color-success-ink: #6fcf9d;
+  --color-warning: #d99a46;
+  --color-warning-strong: #c0842f;
+  --color-warning-soft: #2a2113;
+  --color-warning-ink: #e3ad62;
+  --color-danger: #e5675c;
+  --color-danger-strong: #cf5348;
+  --color-danger-soft: #2c1716;
+  --color-danger-ink: #f08a80;
+  --color-neutral-soft: #232a33;
+  --color-neutral-ink: #9da7b3;
+  --color-amber-soft: #2a2113;
+  --color-amber-ink: #e3ad62;
+
+  /* Тёмный текст на светлой заливке — как в Material: белый на #4C8DFF читается хуже. */
+  --d-on-primary: #08152b;
+  --d-on-danger: #1f0b09;
+  --d-shadow-card: none;
+  --d-shadow-bar: none;
+  --shadow-card: none;
+  --shadow-raised: 0 12px 32px rgb(0 0 0 / 0.5);
+}
+
+/* Текст по умолчанию — 17/24; body — потому что окна поверх экрана живут вне .driver-root. */
+body:has(.driver-root) {
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+  font-feature-settings: normal;
+}
+
+html:has(.driver-root) .driver-root {
+  font-size: 1.0625rem;
+  line-height: 1.5rem;
+}
+
+/* Кегли макета. Слой components — ниже утилит Tailwind: text-*, font-* поверх них работают как обычно. */
+@layer components {
+  /* Статус: «Ждите вызова». */
+  .d-status {
+    font-size: 1.75rem;
+    line-height: 2.125rem;
+    font-weight: 700;
+    letter-spacing: -0.018em;
+  }
+  /* Заголовок экрана. */
+  .d-title {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    font-weight: 600;
+    letter-spacing: -0.014em;
+  }
+  /* Заголовок блока (карточки, раздела). */
+  .d-heading {
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+    font-weight: 600;
+  }
+  /* Основной текст. */
+  .d-body {
+    font-size: 1.0625rem;
+    line-height: 1.5rem;
+  }
+  /* Подпись. */
+  .d-caption {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+  /* Числа и время: цифры одинаковой ширины, столбцы не «прыгают». Моноширинный — только госномер. */
+  .d-num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ───────────────────────── Нативное поведение (docs/DESIGN_DRIVER.md, версия 2) ───────────────────────── */
+
+html:has(.driver-root) {
+  /* Высота нижнего меню разделов; 0 — меню скрыто (шаги записи, вызов на КПП). Ставит оболочка. */
+  --driver-tabbar-h: 0px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Системное «резиновое» оттягивание страницы и выделение текста долгим нажатием — не как в приложении. */
+body:has(.driver-root) {
+  overscroll-behavior-y: none;
+}
+html:has(.driver-root) :where(button, a, [role='button'], [role='radio'], [role='switch'], [role='tab']) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Общее окно всплывающих уведомлений персонала в приложении водителя не показываем: у водителя свои —
+   под шапкой, уходят свайпом (shell/DriverToasts). */
+html:has(.driver-root) [data-toast-region]:not([data-driver-toasts]) {
+  display: none !important;
+}
+
+@layer components {
+  /* Нажатие — лёгкое уменьшение, как у кнопок в нативных приложениях. */
+  .drv-tap {
+    transition:
+      transform 120ms ease-out,
+      background-color 150ms,
+      border-color 150ms,
+      box-shadow 150ms;
+  }
+  .drv-tap:active:not(:disabled):not([aria-disabled='true']) {
+    transform: scale(0.98);
+  }
+
+  /* Панели поверх содержимого (шапка, меню разделов, нижняя кнопка): полупрозрачные с размытием. */
+  .drv-bar {
+    background-color: color-mix(in srgb, var(--color-surface) 86%, transparent);
+    -webkit-backdrop-filter: saturate(180%) blur(18px);
+    backdrop-filter: saturate(180%) blur(18px);
+  }
+
+  /* Крупный заголовок раздела (как в iOS): 30/36, плотный. */
+  .d-large-title {
+    font-size: 1.875rem;
+    line-height: 2.25rem;
+    font-weight: 700;
+    letter-spacing: -0.022em;
+  }
+}
+
+/* Переход на вложенный экран: въезд справа, без рывков (только transform и opacity). */
+@keyframes drv-push {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drv-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes drv-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drv-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -16px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes drv-pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes drv-shake {
+  0%,
+  100% {
+    transform: none;
+  }
+  20%,
+  60% {
+    transform: translate3d(-6px, 0, 0);
+  }
+  40%,
+  80% {
+    transform: translate3d(6px, 0, 0);
+  }
+}
+@keyframes drv-caret {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0;
+  }
+}
+
+.drv-enter-push {
+  animation: drv-push 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.drv-enter-fade {
+  animation: drv-fade 180ms ease-out both;
+}
+.drv-enter-rise {
+  animation: drv-rise 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.drv-toast {
+  animation: drv-toast-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  touch-action: pan-y;
+}
+.drv-pop {
+  animation: drv-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.drv-shake {
+  animation: drv-shake 360ms ease-in-out;
+}
+.drv-caret {
+  animation: drv-caret 1s steps(1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drv-enter-push,
+  .drv-enter-fade,
+  .drv-enter-rise,
+  .drv-toast,
+  .drv-pop,
+  .drv-shake {
+    animation: none;
+  }
+  .drv-tap:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+/* Скелет загрузки — мягкое мерцание вместо «Загрузка…». */
+@keyframes drv-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+.drv-skeleton {
+  background: linear-gradient(
+      90deg,
+      var(--color-surface-2) 0%,
+      var(--color-surface-3) 40%,
+      var(--color-surface-2) 80%
+    )
+    0 0 / 200% 100%;
+  animation: drv-shimmer 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .drv-skeleton {
+    animation: none;
+  }
+}
+
+/* Билет записи: «вырезы» по краям линии отрыва. */
+.drv-ticket-cut {
+  position: relative;
+}
+.drv-ticket-cut::before,
+.drv-ticket-cut::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  border-radius: 999px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+}
+.drv-ticket-cut::before {
+  left: -11px;
+  clip-path: inset(0 0 0 50%);
+}
+.drv-ticket-cut::after {
+  right: -11px;
+  clip-path: inset(0 50% 0 0);
+}
