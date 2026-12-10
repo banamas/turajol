@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>TuraJol — Технический лист</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm 12mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 9.2pt; line-height: 1.36; color: #1d2430; margin: 0; }
+  header { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #0f6b4f; padding-bottom: 7px; margin-bottom: 8px; }
+  header img { width: 44px; height: 44px; }
+  h1 { font-size: 17pt; margin: 0; letter-spacing: .2px; }
+  h1 span { color: #0f6b4f; }
+  .sub { font-size: 8.6pt; color: #4a5566; margin-top: 2px; }
+  .links { font-size: 8.4pt; margin: 0 0 8px; color: #2b3442; }
+  .links a { color: #0f6b4f; text-decoration: none; font-weight: 600; }
+  h2 { font-size: 10.2pt; color: #0f6b4f; margin: 9px 0 3px; text-transform: uppercase; letter-spacing: .4px; break-after: avoid; }
+  p { margin: 0 0 4px; }
+  ul { margin: 0 0 4px; padding-left: 15px; }
+  li { margin: 0 0 2px; }
+  .lead { font-size: 9.6pt; background: #eef6f2; border-left: 3px solid #0f6b4f; padding: 6px 9px; margin-bottom: 4px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 8.3pt; margin: 3px 0 4px; }
+  th, td { border: 1px solid #cfd6df; padding: 3px 5px; text-align: left; vertical-align: top; }
+  th { background: #f1f4f7; font-weight: 600; }
+  td:first-child { white-space: nowrap; font-weight: 600; }
+  code { font-family: Consolas, monospace; font-size: 8pt; background: #f1f4f7; padding: 0 3px; border-radius: 2px; }
+  .flow { font-family: Consolas, monospace; font-size: 8pt; background: #f6f8fa; border: 1px solid #dde3ea; padding: 5px 7px; margin: 3px 0 4px; }
+  .note { font-size: 7.8pt; color: #5b6575; }
+  .page2 { break-before: page; }
+  b { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<header>
+  <img src="../../apps/web/public/brand/mark-256.png" alt="">
+  <div>
+    <h1>Tura<span>Jol</span> — технический лист</h1>
+    <div class="sub">ИИ-система управления грузопотоком промышленного предприятия · Smart Nomad Startup Battle 2026 · Автор: Әмірхан Асланұлы</div>
+  </div>
+</header>
+
+<p class="links">
+  Работающая система: <a href="https://tura-zhol-2-production.up.railway.app/">tura-zhol-2-production.up.railway.app</a> ·
+  Карточка проекта: <a href="https://tura-zhol-2-production.up.railway.app/site/">/site</a> ·
+  Исходный код: <a href="https://github.com/banamas/turajol">github.com/banamas/turajol</a>
+</p>
+
+<p class="lead"><b>Что это.</b> Локальная система, которая ведёт каждый грузовик по предприятию: запись на окно заезда → прибытие →
+КПП с распознаванием госномера → взвешивание и сверка с накладной → разгрузка/погрузка → выезд. Пять рабочих мест в браузере,
+один сервер на мини-ПК предприятия, работа <b>без интернета</b>.</p>
+
+<h2>Модули</h2>
+<table>
+  <tr><th>Модуль</th><th>Что делает</th><th>Кто пользуется</th></tr>
+  <tr><td>Электронная очередь</td><td>Запись на окно через приложение, SMS или звонок диспетчеру; ИИ предлагает 3 окна («Без очереди», «Ближайший», «Нужен заводу»)</td><td>Водитель (PWA, кнопочный телефон)</td></tr>
+  <tr><td>КПП</td><td>Камера читает госномер, система находит запись и накладную, открывает шлагбаум (цель ≤ 3 с); индукционная петля и ИК-луч не дают стреле опуститься на машину</td><td>Охрана</td></tr>
+  <tr><td>Весовая</td><td>Автофиксация веса по стабилизации, расчёт нетто, сверка с накладной, вердикт «норма / предупреждение / критично», выявление систематического недовеса поставщика</td><td>Весовщик</td></tr>
+  <tr><td>Диспетчерская</td><td>Карта-двойник предприятия (3D-здания, стоянка, весы), очередь, решения ИИ с объяснением и отменой в один клик, запасы сырья</td><td>Диспетчер</td></tr>
+  <tr><td>Отчёт и 1С</td><td>Сменный отчёт (время на территории, ожидание, недовес в ₸), выгрузка взвешиваний в 1С</td><td>Руководитель</td></tr>
+</table>
+
+<h2>Архитектура</h2>
+<div class="flow">ANPR-камера ─┐                      ┌─ Водитель: PWA / SMS<br>
+Весы (Modbus) ┼─► Сервер TuraJol ◄──┼─ Диспетчер, КПП, весовая, отчёт (браузер)<br>
+Шлагбаум ─────┘   Node.js + SQLite  └─► 1С · SMS-шлюз / GSM-модем · 2ГИС (пробки)</div>
+<ul>
+  <li><b>Один процесс на мини-ПК</b>: HTTP API + раздача веб-интерфейса + фоновые задачи. Данные — в файле SQLite на диске предприятия.</li>
+  <li><b>Живые обновления</b> на всех экранах — Server-Sent Events (SSE), без перезагрузки страниц.</li>
+  <li><b>Слои сервера</b>: <code>domain</code> (чистые функции: ETA, окна, вес, запасы) → <code>services</code> (сценарии, транзакции) →
+    <code>adapters</code> (оборудование за интерфейсами) → <code>api</code> (Fastify, валидация zod). Любое оборудование заменяется
+    симулятором без изменения логики.</li>
+  <li><b>Жизненный цикл визита</b>: booked → en_route → arrived → called → at_gate → weigh_in → processing → weigh_out → completed
+    (+ hold, cancelled, no_show). Каждый переход проверяется и пишется в журнал событий.</li>
+</ul>
+
+<div class="cols">
+<div>
+<h2>Технологический стек</h2>
+<table>
+  <tr><td>Сервер</td><td>Node.js 22, TypeScript, Fastify 5, SQLite (better-sqlite3) + Drizzle ORM, zod, pino</td></tr>
+  <tr><td>Интерфейс</td><td>React 19, Vite, Tailwind 4, TanStack Query, React Router 7</td></tr>
+  <tr><td>Карта</td><td>MapLibre GL + PMTiles (OpenStreetMap), офлайн-подложка 13 МБ; спутник Esri при наличии интернета</td></tr>
+  <tr><td>Распознавание</td><td>События ANPR-камер; резервный OCR в браузере (Tesseract.js) с коррекцией по формату казахстанских номеров</td></tr>
+  <tr><td>Графики, QR</td><td>Recharts, qrcode.react, jsQR</td></tr>
+  <tr><td>Языки UI</td><td>казахский, русский, английский</td></tr>
+</table>
+</div>
+<div>
+<h2>Качество</h2>
+<ul>
+  <li>Монорепозиторий: <code>apps/server</code>, <code>apps/web</code>, <code>packages/shared</code> (общие контракты API и DTO).</li>
+  <li><b>≈ 1 100 автоматических тестов</b> (Vitest): сервер ≈ 600, интерфейс ≈ 500; строгая проверка типов TypeScript.</li>
+  <li>Контракт API в одном месте; тест проверяет, что сервер реализует все эндпоинты.</li>
+  <li>Встроенный симулятор: ~100 рейсов в день идут через настоящие сервисы — так система проверяется под нагрузкой без завода.</li>
+</ul>
+</div>
+</div>
+
+<div class="page2"></div>
+
+<h2>ИИ и алгоритмы</h2>
+<table>
+  <tr><th>Задача</th><th>Метод</th></tr>
+  <tr><td>Прогноз прибытия (ETA)</td><td>Проекция GPS на маршрут, скорость (EMA) + профиль маршрута по часам + коэффициент пробок + персональная поправка водителя; логнормальная модель ошибки → медиана, окно P10–P90, вероятность опоздания. Перенос — только после двух оценок подряд с P &gt; 0,8</td></tr>
+  <tr><td>Рекомендация окон</td><td>Модель очереди по минутам → прогноз ожидания; выпуклый штраф за пики, бонус машинам с дефицитным сырьём</td></tr>
+  <tr><td>Перепланирование</td><td>Правила справедливости: никто, кроме опаздывающего, не сдвигается без согласия; предупредивший заранее сохраняет приоритет; льгота 15 мин; ждущий 120 мин обслуживается в ближайшее окно. Режимы: подсказка / безопасный авто / авто / выкл.</td></tr>
+  <tr><td>Контроль веса</td><td>Допуски по материалам, аномалия тары (медиана/MAD), CUSUM по поставщику (k = 0,5σ, h = 5σ), детектор стабилизации</td></tr>
+  <tr><td>Запасы сырья</td><td>Ожидаемый запас с учётом вероятности прибытия, P10-запас, время до минимума → приоритет машинам с нужным сырьём</td></tr>
+  <tr><td>Госномера</td><td>Коррекция OCR по шаблону формата + взвешенное расстояние Левенштейна по ожидаемым машинам; авто-открытие или подтверждение оператором</td></tr>
+</table>
+<p class="note">Каждое решение ИИ сопровождается объяснением и пишется в журнал; диспетчер отменяет его одним кликом.</p>
+
+<div class="cols">
+<div>
+<h2>Оборудование и интеграции</h2>
+<table>
+  <tr><td>Камеры КПП</td><td>ANPR-камеры (ONVIF) → <code>POST /api/hw/anpr</code> с кадром до 3 МБ; кадры хранятся 90 дней</td></tr>
+  <tr><td>Весы</td><td>Весовой терминал по Modbus TCP: вес, признак «стабильно», тензодатчики, ИК-лучи въезда/выезда; до 2 весов</td></tr>
+  <tr><td>Шлагбаум</td><td>Реле по HTTP или катушка Modbus; петля и ИК-луч на дискретных входах</td></tr>
+  <tr><td>SMS</td><td>Облачный провайдер (HTTP) или GSM-модем — работает без интернета</td></tr>
+  <tr><td>1С</td><td>HTTP-сервис расширения или обмен XML-файлами</td></tr>
+  <tr><td>Пробки</td><td>2ГИС (при наличии интернета)</td></tr>
+  <tr><td>CRM</td><td>Битрикс24, amoCRM — в плане развития</td></tr>
+</table>
+<p class="note">Система ставится поверх имеющихся камер и весов; без устройства соответствующий модуль работает в ручном режиме.</p>
+</div>
+<div>
+<h2>Требования и развёртывание</h2>
+<ul>
+  <li><b>Сервер:</b> мини-ПК x64 на территории (Windows или Linux), Node.js 22.12+. Один процесс, база — один файл SQLite.</li>
+  <li><b>Рабочие места:</b> любой современный браузер; установка не нужна.</li>
+  <li><b>Водитель:</b> PWA на любом смартфоне (пропуск и рейс открываются без связи) или кнопочный телефон через SMS-команды.</li>
+  <li><b>Сеть:</b> локальная сеть предприятия. Интернет нужен только для пробок, облачного SMS и удалённого доступа; без него система работает дальше (ETA без пробок, SMS через модем, карта — офлайн-подложка).</li>
+  <li><b>Настройка</b> — переменные окружения (<code>.env</code>): оборудование, PIN ролей, 1С, SMS, генплан площадки (ГИС-файл).</li>
+  <li><b>Облачный вариант</b> для показа: тот же сервер в контейнере (Railway).</li>
+</ul>
+</div>
+</div>
+
+<h2>Безопасность и данные</h2>
+<ul>
+  <li><b>Роли и доступ:</b> водитель, диспетчер, КПП, весовая, руководитель, администратор. Водитель видит только свои рейсы; персонал входит по PIN.</li>
+  <li><b>Токены</b> с подписью HMAC-SHA256: водитель — 30 дней, персонал — 12 ч. Оборудование подтверждает себя ключом <code>X-Hardware-Key</code>.</li>
+  <li><b>Защита от перебора:</b> SMS-код не чаще раза в 60 с на номер, 5 попыток ввода; ограничение размера запросов.</li>
+  <li><b>Данные остаются на предприятии:</b> база и кадры камер хранятся на локальном сервере. Геопозиция водителя используется только в рейсе
+    (за 3 ч до окна и до выезда); контакты и фото с телефона не собираются.</li>
+</ul>
+
+</body>
+</html>
